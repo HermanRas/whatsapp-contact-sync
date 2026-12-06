@@ -167,6 +167,12 @@ export default defineComponent({
         </div>
         <div :hidden="syncProgress !== 100">
           <div class="badge badge-primary w-5/6">Sync complete!</div>
+          <p class="pt-6">
+            Not going to use the service again?
+            <router-link to="/disconnect" class="link link-primary"
+              >Disconnect now</router-link
+            >
+          </p>
         </div>
 
         <div class="avatar-group -space-x-6 inline-flex pt-4">

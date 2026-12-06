@@ -28,6 +28,11 @@ export interface SessionStatus {
   purchased: boolean;
 }
 
+export interface DisconnectResult {
+  // false when the session held no connection to revoke (e.g. it expired).
+  disconnected: boolean;
+}
+
 export interface SyncOptions {
   overwrite_photos?: string; // "true" or "false" (since converted to string via query params)
   manual_sync?: string; // "true" or "false" (since converted to string via query params)

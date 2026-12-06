@@ -125,7 +125,52 @@ router.get("/init_sync", (req: Request, res: Response) => {
   res.send("{}");
 });
 
-router.post("/check_purchase", async (req: Request, res: Response) => {
+/*
+  Revoke the service's access, so users don't have to unlink the device in
+  WhatsApp and remove the app from their Google account by hand.
+  `disconnected` is false when this session no longer holds a connection (for
+  example it expired), in which case the UI falls back to manual instructions.
+*/
+router.post("/disconnect_whatsapp", async (req: Request, res: Response) => {
+  const client = getFromCache(req.sessionID, "whatsapp");
+  if (client === undefined) return res.send({ disconnected: false });
+
+  deleteFromCache(req.sessionID, "whatsapp");
+  let disconnected = false;
+  try {
+    // logout() unlinks this linked device from the user's phone.
+    await client.logout();
+    disconnected = true;
+  } catch (e) {
+    console.error(
+      "WhatsApp logout failed:",
+      e instanceof Error ? e.message : "Unknown error"
+    );
+  }
+  await client.destroy().catch(() => {});
+  res.send({ disconnected });
+});
+
+router.post("/disconnect_google", async (req: Request, res: Response) => {
+  const gAuth = getFromCache(req.sessionID, "gauth");
+  if (gAuth === undefined) return res.send({ disconnected: false });
+
+  deleteFromCache(req.sessionID, "gauth");
+  let disconnected = false;
+  try {
+    // Revoking the token removes the app from the user's Google account.
+    await gAuth.revokeCredentials();
+    disconnected = true;
+  } catch (e) {
+    console.error(
+      "Google token revocation failed:",
+      e instanceof Error ? e.message : "Unknown error"
+    );
+  }
+  res.send({ disconnected });
+});
+
+router.post("/check_purchase",async (req: Request, res: Response) => {
   const email = req.body.email;
   const purchased = await checkPurchase(email);
   setInCache(req.sessionID, "purchased", purchased);

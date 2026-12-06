@@ -22,6 +22,9 @@ const routes = [
   { path: "/gauth", component: () => import("./pages/GoogleAuth.vue") },
   { path: "/options", component: () => import("./pages/Options.vue") },
   { path: "/sync", component: () => import("./pages/Sync.vue") },
+  // Not guarded: it must stay reachable after the session has expired, when
+  // it shows manual revocation steps instead.
+  { path: "/disconnect", component: () => import("./pages/Disconnect.vue") },
 ];
 
 const router = createRouter({
